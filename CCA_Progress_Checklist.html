@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CCA Foundations — Progress Checklist</title>
+<style>
+  :root {
+    --bg: #0F172A;
+    --surface: #1E293B;
+    --surface2: #263044;
+    --border: #334155;
+    --accent: #E84855;
+    --blue: #4A90D9;
+    --gold: #F5A623;
+    --green: #34D399;
+    --purple: #A78BFA;
+    --text: #F1F5F9;
+    --muted: #94A3B8;
+    --d1: #F87171;
+    --d2: #FBBF24;
+    --d3: #34D399;
+    --d4: #60A5FA;
+    --d5: #A78BFA;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* Header */
+  .hero { background: linear-gradient(135deg, #1A1A2E 0%, #16213E 50%, #0F3460 100%); padding: 32px 24px 24px; text-align: center; border-bottom: 1px solid var(--border); }
+  .hero h1 { font-size: 1.8rem; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 6px; }
+  .hero h1 span { color: var(--accent); }
+  .hero p { color: var(--muted); font-size: 0.9rem; margin-bottom: 20px; }
+
+  /* Overall progress */
+  .overall-progress { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; max-width: 480px; margin: 0 auto; }
+  .progress-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .progress-label span:first-child { font-weight: 700; font-size: 0.9rem; color: var(--text); }
+  .progress-label span:last-child { font-weight: 800; font-size: 1.1rem; color: var(--green); }
+  .progress-bar-outer { background: var(--surface2); border-radius: 999px; height: 10px; overflow: hidden; }
+  .progress-bar-inner { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--blue)); transition: width 0.4s ease; }
+
+  /* Main layout */
+  .container { max-width: 900px; margin: 0 auto; padding: 24px 16px; }
+
+  /* Stats bar */
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 24px; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 12px; text-align: center; }
+  .stat-num { font-size: 1.6rem; font-weight: 800; line-height: 1; }
+  .stat-label { font-size: 0.72rem; color: var(--muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* Week sections */
+  .week-block { margin-bottom: 28px; }
+  .week-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .week-badge { padding: 5px 14px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+  .week-title { font-size: 1rem; font-weight: 600; color: var(--text); }
+  .week-progress { margin-left: auto; font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+
+  /* Day cards */
+  .day-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; overflow: hidden; transition: border-color 0.2s; }
+  .day-card:hover { border-color: var(--blue); }
+  .day-header { display: flex; align-items: center; gap: 12px; padding: 12px 16px; cursor: pointer; user-select: none; }
+  .day-label { font-size: 0.75rem; font-weight: 700; color: var(--muted); min-width: 52px; }
+  .day-title { font-size: 0.9rem; font-weight: 600; flex: 1; }
+  .day-chevron { color: var(--muted); font-size: 0.75rem; transition: transform 0.2s; }
+  .day-card.open .day-chevron { transform: rotate(180deg); }
+  .day-body { display: none; padding: 0 16px 14px; border-top: 1px solid var(--border); }
+  .day-card.open .day-body { display: block; }
+
+  /* Checklist items */
+  .checklist { list-style: none; margin-top: 10px; }
+  .checklist li { display: flex; align-items: flex-start; gap: 10px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .checklist li:last-child { border-bottom: none; }
+  .check-box { width: 18px; height: 18px; border: 2px solid var(--border); border-radius: 4px; cursor: pointer; flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+  .check-box:hover { border-color: var(--green); }
+  .check-box.checked { background: var(--green); border-color: var(--green); }
+  .check-box.checked::after { content: '✓'; font-size: 11px; color: #0F172A; font-weight: 800; }
+  .check-text { font-size: 0.85rem; color: var(--text); line-height: 1.45; transition: color 0.2s; }
+  .check-text.done { color: var(--muted); text-decoration: line-through; }
+
+  /* Domain tags */
+  .domain-tag { display: inline-block; font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-right: 4px; margin-bottom: 6px; margin-top: 8px; }
+  .d1 { background: rgba(248,113,113,0.15); color: var(--d1); }
+  .d2 { background: rgba(251,191,36,0.15); color: var(--d2); }
+  .d3 { background: rgba(52,211,153,0.15); color: var(--d3); }
+  .d4 { background: rgba(96,165,250,0.15); color: var(--d4); }
+  .d5 { background: rgba(167,139,250,0.15); color: var(--d5); }
+
+  /* Trap section */
+  .trap-section { background: rgba(232,72,85,0.08); border: 1px solid rgba(232,72,85,0.3); border-radius: 10px; padding: 16px; margin-bottom: 24px; }
+  .trap-section h3 { font-size: 0.9rem; font-weight: 700; color: var(--accent); margin-bottom: 12px; }
+  .trap-item { display: flex; align-items: flex-start; gap: 10px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .trap-item:last-child { border-bottom: none; }
+  .trap-wrong { font-size: 0.82rem; color: #FCA5A5; }
+  .trap-right { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+  /* Footer */
+  .footer { text-align: center; padding: 24px; color: var(--muted); font-size: 0.78rem; border-top: 1px solid var(--border); }
+
+  /* Week badge colors */
+  .w1 { background: rgba(248,113,113,0.15); color: var(--d1); }
+  .w2 { background: rgba(96,165,250,0.15); color: var(--d4); }
+  .w3 { background: rgba(52,211,153,0.15); color: var(--d3); }
+
+  .reset-btn { background: var(--surface2); border: 1px solid var(--border); color: var(--muted); padding: 7px 16px; border-radius: 7px; font-size: 0.78rem; cursor: pointer; transition: all 0.2s; }
+  .reset-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  @media (max-width: 600px) {
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .hero h1 { font-size: 1.3rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>Claude <span>Certified Architect</span> Foundations</h1>
+  <p>3-Week Study Plan · Progress Tracker · All 5 Domains</p>
+  <div class="overall-progress">
+    <div class="progress-label">
+      <span>Overall Progress</span>
+      <span id="pct-label">0%</span>
+    </div>
+    <div class="progress-bar-outer">
+      <div class="progress-bar-inner" id="main-bar" style="width:0%"></div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-num" id="stat-done" style="color:var(--green)">0</div>
+      <div class="stat-label">Completed</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-left" style="color:var(--blue)">0</div>
+      <div class="stat-label">Remaining</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-days" style="color:var(--gold)">20</div>
+      <div class="stat-label">Study Days</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" style="color:var(--accent)">720</div>
+      <div class="stat-label">Min. Pass Score</div>
+    </div>
+  </div>
+
+  <!-- WEEK 1 -->
+  <div class="week-block">
+    <div class="week-header">
+      <span class="week-badge w1">Week 1</span>
+      <span class="week-title">Foundation + Highest-Weight Domains</span>
+      <span class="week-progress" id="w1-prog">0/0</span>
+    </div>
+
+    <div class="day-card" data-week="1">
+      <div class="day-header" onclick="toggleDay(this)">
+        <span class="day-label">Day 1–2</span>
+        <span class="day-title">Domain 1: Agentic Architecture & Orchestration (27%)</span>
+        <span class="day-chevron">▼</span>
+      </div>
+      <div class="day-body">
+        <span class="domain-tag d1">D1 — 27%</span>
+        <ul class="checklist">
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Understand the agentic loop lifecycle: stop_reason "tool_use" vs "end_turn"</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Know why you NEVER use text parsing or iteration caps to terminate the loop</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Understand hub-and-spoke: coordinator manages all inter-agent communication</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Memorize: subagents have ZERO automatic memory — context must be explicitly passed</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Understand parallel subagent spawning via multiple Task calls in ONE coordinator response</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Understand programmatic enforcement vs prompt guidance (most tested concept!)</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">PostToolUse hooks: normalize formats BEFORE model processes tool results</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Tool call interception hooks: block policy violations, redirect to escalation</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Task decomposition: prompt chaining (predictable) vs dynamic (open-ended)</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Large code reviews: per-file local pass + separate cross-file integration pass</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Session management: --resume for named sessions, fork_session for divergent branches</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Escalation handoff payload: customer ID + root cause + amount + recommended action</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="day-card" data-week="1">
+      <div class="day-header" onclick="toggleDay(this)">
+        <span class="day-label">Day 3</span>
+        <span class="day-title">Domain 3: Claude Code Configuration & Workflows (20%)</span>
+        <span class="day-chevron">▼</span>
+      </div>
+      <div class="day-body">
+        <span class="domain-tag d3">D3 — 20%</span>
+        <ul class="checklist">
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">CLAUDE.md hierarchy: user (~/.claude/) vs project (.claude/) vs directory (subdirectory)</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Know: user-level settings are NOT shared via version control</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">.claude/rules/ with YAML frontmatter glob patterns for conditional convention loading</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Plan mode: use for multi-file, architectural, or ambiguous-approach tasks</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Direct execution: use for single-file, well-scoped, clear-scope changes</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Skills: context:fork runs in isolated sub-agent (output does NOT pollute main chat)</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Skills: allowed-tools restricts tool access; argument-hint prompts for params</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">.claude/commands/ = project-scoped; ~/.claude/commands/ = personal</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">CI/CD: -p (--print) flag is THE way to run non-interactively. CLAUDE_HEADLESS and --batch do NOT exist.</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">--output-format json + --json-schema for structured machine-parseable CI output</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Include prior review findings in context on re-runs; report only NEW issues</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="day-card" data-week="1">
+      <div class="day-header" onclick="toggleDay(this)">
+        <span class="day-label">Day 4</span>
+        <span class="day-title">Domain 4: Prompt Engineering & Structured Output (20%)</span>
+        <span class="day-chevron">▼</span>
+      </div>
+      <div class="day-body">
+        <span class="domain-tag d4">D4 — 20%</span>
+        <ul class="checklist">
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">tool_use + JSON schemas eliminates SYNTAX errors but NOT semantic errors</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">tool_choice: "auto" vs "any" vs forced {"type":"tool","name":"..."} — know the difference</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Nullable fields prevent hallucination when source data may be absent</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Schema redundancy: calculated_total + stated_total → flag discrepancies for review</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Few-shot: most effective when instructions alone produce inconsistent results</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Few-shot: 2-4 targeted examples for ambiguous scenarios, show reasoning not just answer</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Retry WITH error feedback works for FORMAT errors, NOT for missing information</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Batch API: 50% savings, up to 24-hour window, NO guaranteed SLA</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Batch = non-blocking (overnight reports). Real-time = blocking (pre-merge checks)</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Use custom_id to correlate batch requests/responses and resubmit only failures</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Self-review limitation: same session retains reasoning context, less likely to catch own errors</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Independent review instance (fresh session) catches more subtle bugs than self-review</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- WEEK 2 -->
+  <div class="week-block">
+    <div class="week-header">
+      <span class="week-badge w2">Week 2</span>
+      <span class="week-title">Remaining Domains + Scenario Practice</span>
+      <span class="week-progress" id="w2-prog">0/0</span>
+    </div>
+
+    <div class="day-card" data-week="2">
+      <div class="day-header" onclick="toggleDay(this)">
+        <span class="day-label">Day 5–6</span>
+        <span class="day-title">Domain 2: Tool Design & MCP Integration (18%)</span>
+        <span class="day-chevron">▼</span>
+      </div>
+      <div class="day-body">
+        <span class="domain-tag d2">D2 — 18%</span>
+        <ul class="checklist">
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Tool DESCRIPTIONS (not names) are the primary LLM routing mechanism</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Good descriptions include: input formats, example queries, edge cases, boundaries vs similar tools</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Target 4-5 tools per agent max — 18 tools degrades selection reliability</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Structured error response: errorCategory + isRetryable + human-readable message</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Transient (timeout) → isRetryable: true. Others → isRetryable: false</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Never return empty strings or raw exceptions. Always return isError: true in tool result</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Distinguish access failure (needs retry) from valid empty result (successful, no data)</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">.mcp.json = project-level team config; ~/.claude.json = personal/experimental</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Use ${ENV_VAR} expansion for credentials — never hardcode secrets</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">MCP resources expose content catalogs (reduce exploratory tool calls)</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Use community MCP servers for standard integrations (Jira etc.); custom only for team-specific</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="day-card" data-week="2">
+      <div class="day-header" onclick="toggleDay(this)">
+        <span class="day-label">Day 7–8</span>
+        <span class="day-title">Domain 5: Context Management & Reliability (15%)</span>
+        <span class="day-chevron">▼</span>
+      </div>
+      <div class="day-body">
+        <span class="domain-tag d5">D5 — 15%</span>
+        <ul class="checklist">
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">"Lost in the middle" effect: models miss content in the middle of long inputs</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Place key summaries at the TOP of aggregated inputs; use explicit section headers</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Tool context pruning: filter verbose tool outputs to only relevant fields before adding to context</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Async session resumption: filter out stale tool_result messages, keep human/assistant turns</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Long session compression: summarize resolved issues; keep verbatim history for active issue only</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Scratchpad pattern: agent maintains scratchpad.md to persist key findings across context boundaries</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Shared vector store: subagents index outputs; subsequent agents retrieve via semantic search</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Anti-pattern: daisy-chaining full conversation logs (token costs scale exponentially)</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Escalation: honor immediate escalation request — do NOT first try to resolve</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Escalate on policy ambiguity/gaps (not just complexity)</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">When multiple customer records match: ask for more identifiers, never guess by heuristic</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="day-card" data-week="2">
+      <div class="day-header" onclick="toggleDay(this)">
+        <span class="day-label">Day 9–11</span>
+        <span class="day-title">All 6 Scenario Deep Dives</span>
+        <span class="day-chevron">▼</span>
+      </div>
+      <div class="day-body">
+        <ul class="checklist">
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Scenario 1: Customer Support Resolution Agent — work through all sample questions</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Scenario 2: Code Generation with Claude Code — work through all sample questions</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Scenario 3: Multi-Agent Research System — work through all sample questions</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Scenario 4: Developer Productivity with Claude — understand tool selection issues</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Scenario 5: Claude Code for CI/CD — master the -p flag and review pipeline patterns</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Scenario 6: Structured Data Extraction — master schemas, retries, and batch routing</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">For every sample question: understand WHY each wrong option is wrong</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Review the Architect's Reference Matrix (slide 26 of Playbook)</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="day-card" data-week="2">
+      <div class="day-header" onclick="toggleDay(this)">
+        <span class="day-label">Day 12–13</span>
+        <span class="day-title">Common Traps & Anti-Patterns Review</span>
+        <span class="day-chevron">▼</span>
+      </div>
+      <div class="day-body">
+        <ul class="checklist">
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Trap 1: Few-shot examples to enforce tool ordering → Use programmatic prerequisites instead</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Trap 2: Self-reported confidence for escalation → LLM confidence is poorly calibrated</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Trap 3: All workflows to batch API → Blocking workflows need real-time, no exceptions</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Trap 4: Larger context window fixes attention → Split into focused per-file passes</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Trap 5: Return empty results on failure → Return structured error context always</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Anti-pattern: Consolidating tools (18 tools) degrades selection reliability</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Anti-pattern: Generic "Operation failed" error prevents intelligent recovery</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Anti-pattern: Daisy-chaining full conversation logs between agents</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- WEEK 3 -->
+  <div class="week-block">
+    <div class="week-header">
+      <span class="week-badge w3">Week 3</span>
+      <span class="week-title">Practice + Final Review</span>
+      <span class="week-progress" id="w3-prog">0/0</span>
+    </div>
+
+    <div class="day-card" data-week="3">
+      <div class="day-header" onclick="toggleDay(this)">
+        <span class="day-label">Day 14–15</span>
+        <span class="day-title">Official Practice Exam</span>
+        <span class="day-chevron">▼</span>
+      </div>
+      <div class="day-body">
+        <ul class="checklist">
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Take the full official practice exam (link provided separately by Anthropic)</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Read every explanation — including for questions you got correct</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Note every question where you were uncertain (even if your answer was right)</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">List which domains you're weakest in based on practice exam results</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="day-card" data-week="3">
+      <div class="day-header" onclick="toggleDay(this)">
+        <span class="day-label">Day 16–17</span>
+        <span class="day-title">Weak Domain Review</span>
+        <span class="day-chevron">▼</span>
+      </div>
+      <div class="day-body">
+        <ul class="checklist">
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Re-study any domain where practice exam score was below 70%</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Re-read domain notes in the Study Plan PDF for weak areas</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Optional: Udemy CCAF practice tests (360 questions across all scenarios)</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Re-do all 12 sample questions from the official exam guide</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="day-card" data-week="3">
+      <div class="day-header" onclick="toggleDay(this)">
+        <span class="day-label">Day 18–19</span>
+        <span class="day-title">Final Revision</span>
+        <span class="day-chevron">▼</span>
+      </div>
+      <div class="day-body">
+        <ul class="checklist">
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Re-read the Technologies & Concepts appendix in the official exam guide</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Review the Architect's Reference Matrix one final time</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Review the Production Architecture Blueprint (slide 27 of Playbook)</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Run through the 5 traps one more time — make sure they're automatic</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Confirm the 2 mental models: programmatic vs prompt, real-time vs async</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="day-card" data-week="3">
+      <div class="day-header" onclick="toggleDay(this)">
+        <span class="day-label">Day 20</span>
+        <span class="day-title">🎉 Exam Day / Rest Day</span>
+        <span class="day-chevron">▼</span>
+      </div>
+      <div class="day-body">
+        <ul class="checklist">
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">No new studying. Trust your preparation.</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">Remember: no penalty for guessing — answer every question</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">For every question: "Is this programmatic or probabilistic?" and "Real-time or async?"</span></li>
+          <li><div class="check-box" onclick="toggle(this)"></div><span class="check-text">✅ Take the exam and pass!</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Common Traps Quick Ref -->
+  <div class="trap-section">
+    <h3>⚠ The 5 Traps — Quick Reference</h3>
+    <div class="trap-item">
+      <div>
+        <div class="trap-wrong">✗ Add few-shot examples to enforce tool ordering</div>
+        <div class="trap-right">→ Use programmatic prerequisites (hooks/gates) for compliance-critical ordering</div>
+      </div>
+    </div>
+    <div class="trap-item">
+      <div>
+        <div class="trap-wrong">✗ Self-reported confidence scores for escalation routing</div>
+        <div class="trap-right">→ LLM confidence is poorly calibrated. Use explicit criteria + few-shot examples</div>
+      </div>
+    </div>
+    <div class="trap-item">
+      <div>
+        <div class="trap-wrong">✗ Switch ALL workflows to batch API for cost savings</div>
+        <div class="trap-right">→ Batch has no SLA. Blocking workflows MUST use real-time API</div>
+      </div>
+    </div>
+    <div class="trap-item">
+      <div>
+        <div class="trap-wrong">✗ Use a larger context window to fix attention dilution</div>
+        <div class="trap-right">→ Context window size ≠ attention quality. Split into focused per-file passes</div>
+      </div>
+    </div>
+    <div class="trap-item">
+      <div>
+        <div class="trap-wrong">✗ Return empty results when a subagent fails</div>
+        <div class="trap-right">→ Return structured error context: failure type + attempted query + partial results</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="text-align:right; margin-bottom: 24px;">
+    <button class="reset-btn" onclick="resetAll()">↺ Reset All Progress</button>
+  </div>
+
+</div>
+
+<div class="footer">
+  Claude Certified Architect — Foundations · Study Plan by Claude Sonnet 4.6 · Progress saves automatically in your browser
+</div>
+
+<script>
+  const STORAGE_KEY = 'cca_checklist_v1';
+
+  function getState() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch { return {}; }
+  }
+  function saveState(s) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch {}
+  }
+
+  function toggle(box) {
+    box.classList.toggle('checked');
+    const textEl = box.nextElementSibling;
+    textEl.classList.toggle('done', box.classList.contains('checked'));
+    persistAll();
+    updateStats();
+  }
+
+  function toggleDay(header) {
+    const card = header.closest('.day-card');
+    card.classList.toggle('open');
+  }
+
+  function persistAll() {
+    const state = {};
+    document.querySelectorAll('.check-box').forEach((box, i) => {
+      state[i] = box.classList.contains('checked');
+    });
+    saveState(state);
+  }
+
+  function loadState() {
+    const state = getState();
+    document.querySelectorAll('.check-box').forEach((box, i) => {
+      if (state[i]) {
+        box.classList.add('checked');
+        box.nextElementSibling.classList.add('done');
+      }
+    });
+  }
+
+  function updateStats() {
+    const all = document.querySelectorAll('.check-box');
+    const done = document.querySelectorAll('.check-box.checked');
+    const total = all.length;
+    const completed = done.length;
+    const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+    document.getElementById('stat-done').textContent = completed;
+    document.getElementById('stat-left').textContent = total - completed;
+    document.getElementById('pct-label').textContent = pct + '%';
+    document.getElementById('main-bar').style.width = pct + '%';
+
+    // Per-week
+    [1,2,3].forEach(w => {
+      const wAll = document.querySelectorAll(`.day-card[data-week="${w}"] .check-box`);
+      const wDone = document.querySelectorAll(`.day-card[data-week="${w}"] .check-box.checked`);
+      const el = document.getElementById(`w${w}-prog`);
+      if (el) el.textContent = `${wDone.length}/${wAll.length}`;
+    });
+  }
+
+  function resetAll() {
+    if (!confirm('Reset all progress? This cannot be undone.')) return;
+    document.querySelectorAll('.check-box').forEach(box => {
+      box.classList.remove('checked');
+      box.nextElementSibling.classList.remove('done');
+    });
+    saveState({});
+    updateStats();
+  }
+
+  // Init
+  loadState();
+  updateStats();
+</script>
+</body>
+</html>
